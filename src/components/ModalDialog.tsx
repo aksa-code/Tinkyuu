@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useId, useRef } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CloseIcon } from "@/components/Icons";
 
 interface ModalDialogProps {
@@ -23,6 +24,12 @@ export function ModalDialog({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const pointerDownOutsideRef = useRef(false);
+  const [debugInfo, setDebugInfo] = useState("");
+  const mounted = typeof document !== "undefined";
+  const debugEnabled =
+    open && typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("debug") === "1"
+      : false;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -36,6 +43,38 @@ export function ModalDialog({
       dialog.close();
     }
   }, [open]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog || !debugEnabled) return;
+
+    const updateDebug = () => {
+      const rect = dialog.getBoundingClientRect();
+      const vh = window.visualViewport?.height ?? 0;
+      const offsetTop = window.visualViewport?.offsetTop ?? 0;
+      setDebugInfo(
+        [
+          `innerH:${window.innerHeight}`,
+          `vvH:${Math.round(vh)}`,
+          `vvTop:${Math.round(offsetTop)}`,
+          `top:${Math.round(rect.top)}`,
+          `bottom:${Math.round(rect.bottom)}`,
+        ].join(" ")
+      );
+    };
+
+    const frame = window.requestAnimationFrame(updateDebug);
+    window.visualViewport?.addEventListener("resize", updateDebug);
+    window.visualViewport?.addEventListener("scroll", updateDebug);
+    window.addEventListener("resize", updateDebug);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.visualViewport?.removeEventListener("resize", updateDebug);
+      window.visualViewport?.removeEventListener("scroll", updateDebug);
+      window.removeEventListener("resize", updateDebug);
+    };
+  }, [open, debugEnabled]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -89,15 +128,25 @@ export function ModalDialog({
   } as React.DialogHTMLAttributes<HTMLDialogElement>;
 
   const widthClass =
-    size === "lg" ? "w-[min(100%-24px,760px)]" : "w-[min(100%-24px,480px)]";
+    size === "lg" ? "sm:w-[min(100%-24px,760px)]" : "sm:w-[min(100%-24px,480px)]";
+  const dialogClassName =
+    `fixed inset-x-0 bottom-0 top-auto m-0 mx-0 mb-0 mt-auto flex h-auto max-h-[calc(100vh-0.5rem)] w-full max-w-none flex-col overflow-hidden rounded-t-2xl rounded-b-none border border-x-0 border-b-0 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 text-[var(--text-primary)] shadow-xl backdrop:bg-black/55 supports-[height:100dvh]:max-h-[calc(100dvh-0.5rem)] sm:inset-0 sm:m-auto sm:mx-auto sm:my-auto sm:h-auto sm:max-h-[90vh] sm:w-[min(100%-24px,480px)] sm:rounded-2xl sm:border sm:border-b sm:border-x ${widthClass} sm:supports-[height:100dvh]:max-h-[90dvh]`;
 
-  return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      {...dialogProps}
-      className={`m-auto open:flex max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] ${widthClass} flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] p-0 shadow-xl backdrop:bg-black/55 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:mx-0 max-sm:mb-0 max-sm:mt-auto max-sm:max-h-[calc(100vh-0.5rem)] max-sm:supports-[height:100dvh]:max-h-[calc(100dvh-0.5rem)] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0`}
-    >
+  if (!mounted || typeof document === "undefined") return null;
+
+  return createPortal(
+    <>
+      {open && debugEnabled ? (
+        <div className="pointer-events-none fixed left-2 top-2 z-[2147483647] max-w-[calc(100vw-1rem)] rounded bg-black/80 px-2 py-1 text-[10px] leading-tight text-white">
+          {debugInfo || "debug..."}
+        </div>
+      ) : null}
+      <dialog
+        ref={dialogRef}
+        aria-labelledby={titleId}
+        {...dialogProps}
+        className={dialogClassName}
+      >
       <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
         <div className="min-w-0 break-words">
           <h2 id={titleId} className="text-lg font-bold tracking-tight">
@@ -116,9 +165,11 @@ export function ModalDialog({
           <CloseIcon className="w-5 h-5" />
         </button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 max-sm:pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:pb-5">
         {children}
       </div>
-    </dialog>
+      </dialog>
+    </>,
+    document.body
   );
 }
