@@ -96,7 +96,7 @@ export function ModalDialog({
       ref={dialogRef}
       aria-labelledby={titleId}
       {...dialogProps}
-      className={`m-auto open:flex max-h-[90dvh] ${widthClass} flex-col rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] p-0 shadow-xl backdrop:bg-black/55 max-sm:mt-auto max-sm:mb-0 max-sm:max-h-[92dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0`}
+      className={`m-auto open:flex max-h-[90dvh] ${widthClass} flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] p-0 shadow-xl backdrop:bg-black/55 max-sm:mx-0 max-sm:mb-0 max-sm:mt-auto max-sm:max-h-[calc(100dvh-0.5rem)] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0`}
     >
       <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
         <div className="min-w-0 break-words">
