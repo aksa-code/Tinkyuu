@@ -1,0 +1,187 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light dark;
+
+  --bg-canvas: #f1f8ef;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eaf3e7;
+  --bg-hover: #e1eee0;
+  --border-subtle: #c8d4cd;
+  --border-strong: #6e7f76;
+
+  --text-primary: #111814;
+  --text-secondary: #46544c;
+  --text-muted: #56655c;
+
+  --accent-lime: #c8f526;
+  --accent-lime-hover: #bce81f;
+  --accent-lime-ink: #111814;
+
+  --nav-active-bg: #d9f99d;
+  --nav-active-text: #144322;
+
+  --positive: #15803d;
+  --positive-on-hero: #0f5f2e;
+  --positive-bg: #dcfce7;
+  --negative: #b91c1c;
+  --negative-ink: #ffffff;
+  --negative-bg: #fee2e2;
+  --warning: #b45309;
+  --warning-ink: #ffffff;
+  --warning-bg: #fef3c7;
+
+  --focus-ring: #15803d;
+  --hero-gradient: linear-gradient(115deg, #ffffff 0%, #f3fbf0 52%, #d8f6b8 82%, #afea78 100%);
+  --hero-badge-bg: #15803d;
+  --hero-badge-ink: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-canvas: #0f1211;
+  --bg-surface: #181c1a;
+  --bg-subtle: #212724;
+  --bg-hover: #29312d;
+  --border-subtle: #313b36;
+  --border-strong: #6c7c73;
+
+  --text-primary: #f3f6f4;
+  --text-secondary: #b7c4bc;
+  --text-muted: #9aa9a0;
+
+  --accent-lime: #c8f526;
+  --accent-lime-hover: #d3fa44;
+  --accent-lime-ink: #111814;
+
+  --nav-active-bg: #c8f526;
+  --nav-active-text: #111814;
+
+  --positive: #4ade80;
+  --positive-on-hero: #4ade80;
+  --positive-bg: rgba(74, 222, 128, 0.14);
+  --negative: #f87171;
+  --negative-ink: #111814;
+  --negative-bg: rgba(248, 113, 113, 0.16);
+  --warning: #fbbf24;
+  --warning-ink: #111814;
+  --warning-bg: rgba(251, 191, 36, 0.16);
+
+  --focus-ring: #c8f526;
+  --hero-gradient: linear-gradient(115deg, #181c1a 0%, #1d2b1c 56%, #2c4a1d 84%, #4e7d21 100%);
+  --hero-badge-bg: #c8f526;
+  --hero-badge-ink: #111814;
+}
+
+@layer base {
+  html {
+    font-family: "Inter Variable", "Inter", system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    background-image:
+      radial-gradient(55% 45% at 6% 0%, rgba(200, 245, 38, 0.22) 0%, rgba(200, 245, 38, 0) 70%),
+      radial-gradient(45% 40% at 100% 100%, rgba(21, 128, 61, 0.14) 0%, rgba(21, 128, 61, 0) 70%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    overflow-x: clip;
+  }
+
+  :root[data-theme="dark"] body {
+    background-image:
+      radial-gradient(55% 45% at 6% 0%, rgba(200, 245, 38, 0.1) 0%, rgba(200, 245, 38, 0) 70%),
+      radial-gradient(45% 40% at 100% 100%, rgba(200, 245, 38, 0.07) 0%, rgba(200, 245, 38, 0) 70%);
+  }
+
+  /* Enforce pointer cursor on enabled interactive controls after Tailwind preflight. */
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-size: max(1rem, 1em);
+  }
+}
+
+/* Prevent scroll chaining behind modal dialogs per modern web guidance. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(15, 18, 17, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  top: -64px;
+  left: 16px;
+  z-index: 100;
+  border-radius: 10px;
+  background: var(--accent-lime);
+  color: var(--accent-lime-ink);
+  font-weight: 600;
+  padding: 10px 16px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
