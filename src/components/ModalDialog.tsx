@@ -25,7 +25,6 @@ export function ModalDialog({
   const titleId = useId();
   const pointerDownOutsideRef = useRef(false);
   const [debugInfo, setDebugInfo] = useState("");
-  const mounted = typeof document !== "undefined";
   const debugEnabled =
     open && typeof window !== "undefined"
       ? new URLSearchParams(window.location.search).get("debug") === "1"
@@ -127,12 +126,12 @@ export function ModalDialog({
     closedby: "any",
   } as React.DialogHTMLAttributes<HTMLDialogElement>;
 
+  if (!open || typeof document === "undefined") return null;
+
   const widthClass =
     size === "lg" ? "sm:w-[min(100%-24px,760px)]" : "sm:w-[min(100%-24px,480px)]";
   const dialogClassName =
-    `fixed inset-x-0 bottom-0 top-auto m-0 mx-0 mb-0 mt-auto flex h-auto max-h-[calc(100vh-0.5rem)] w-full max-w-none flex-col overflow-hidden rounded-t-2xl rounded-b-none border border-x-0 border-b-0 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 text-[var(--text-primary)] shadow-xl backdrop:bg-black/55 supports-[height:100dvh]:max-h-[calc(100dvh-0.5rem)] sm:inset-0 sm:m-auto sm:mx-auto sm:my-auto sm:h-auto sm:max-h-[90vh] ${widthClass} sm:rounded-2xl sm:border sm:border-b sm:border-x sm:supports-[height:100dvh]:max-h-[90dvh]`;
-
-  if (!mounted || typeof document === "undefined") return null;
+    `fixed inset-x-0 bottom-0 top-auto m-0 mx-0 mb-0 mt-auto open:flex [&:not([open])]:hidden h-auto max-h-[calc(100vh-0.5rem)] w-full max-w-none flex-col overflow-hidden rounded-t-2xl rounded-b-none border border-x-0 border-b-0 border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 text-[var(--text-primary)] shadow-xl backdrop:bg-black/55 supports-[height:100dvh]:max-h-[calc(100dvh-0.5rem)] sm:inset-0 sm:m-auto sm:mx-auto sm:my-auto sm:h-auto sm:max-h-[90vh] ${widthClass} sm:rounded-2xl sm:border sm:border-b sm:border-x sm:supports-[height:100dvh]:max-h-[90dvh]`;
 
   return createPortal(
     <>
